@@ -12,6 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="到手价计算器">
+<meta property="og:type" content="website">
+<meta property="og:title" content="商家到手价计算器">
+<meta property="og:description" content="商品原价到实际收入，支持离线使用与反向推价">
+<meta property="og:image" content="https://igutfvjtug.github.io/meituan-takehome-calculator/og.png">
+<meta property="og:url" content="https://igutfvjtug.github.io/meituan-takehome-calculator/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{
@@ -233,50 +239,252 @@
     h1{font-size:19px}
   }
 </style>
+<style>
+  /* UI refresh — mobile-first visual system */
+  :root{
+    --accent:#ffc62f;
+    --accent-strong:#ffb400;
+    --accent-soft:#fff4cf;
+    --ink:#171a21;
+    --ink-soft:#2b303a;
+    --muted:#747b88;
+    --line:#e9ebef;
+    --surface:#ffffff;
+    --canvas:#f4f5f7;
+    --danger:#d94a45;
+    --radius-xl:26px;
+    --radius-lg:20px;
+    --shadow:0 10px 30px rgba(24,29,39,.07);
+  }
+  html{background:var(--canvas);color-scheme:light;scroll-behavior:smooth}
+  body{
+    padding:14px 14px calc(102px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 12% -4%,rgba(255,198,47,.18),transparent 26rem),
+      var(--canvas);
+    color:var(--ink);
+    font-feature-settings:"tnum" 1;
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,summary:focus-visible{outline:3px solid rgba(255,180,0,.28);outline-offset:3px}
+  .wrap{max-width:680px}
+  .top{
+    padding:8px 3px 16px;
+    margin:0;
+    background:transparent;
+    border-radius:0;
+    box-shadow:none;
+  }
+  .top-line{align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-mark{
+    display:grid;place-items:center;flex:0 0 auto;
+    width:42px;height:42px;border-radius:14px;
+    background:var(--accent);color:var(--ink);
+    font-size:22px;font-weight:950;
+    box-shadow:0 7px 18px rgba(255,180,0,.24);
+  }
+  .brand-copy{min-width:0}
+  .eyebrow{margin-bottom:3px;color:#997000;font-size:11px;font-weight:850;letter-spacing:.08em}
+  h1{margin:0;font-size:21px;line-height:1.2;font-weight:900;letter-spacing:-.03em}
+  .desc{margin-top:10px;color:#686f7b;font-size:13px;line-height:1.55}
+  .header-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .header-meta span{
+    display:inline-flex;align-items:center;min-height:27px;padding:0 9px;
+    border:1px solid rgba(167,124,0,.15);border-radius:999px;
+    background:rgba(255,248,220,.72);color:#7c5a00;
+    font-size:11px;font-weight:800;
+  }
+  .install-button{
+    min-height:38px;padding:0 12px;border:1px solid #d9dde3;border-radius:13px;
+    background:#fff;color:var(--ink);box-shadow:0 5px 16px rgba(24,29,39,.06);
+  }
+  .result{
+    position:sticky;top:10px;overflow:hidden;
+    padding:20px;margin-bottom:12px;border-radius:var(--radius-xl);
+    background:linear-gradient(145deg,#252a34 0%,#11141a 72%);
+    box-shadow:0 16px 36px rgba(17,20,26,.20);
+  }
+  .result:after{
+    content:"";position:absolute;right:-45px;top:-60px;width:170px;height:170px;
+    border-radius:50%;background:rgba(255,198,47,.13);filter:blur(2px);pointer-events:none;
+  }
+  .result-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .label{display:flex;align-items:center;gap:7px;margin:0;color:rgba(255,255,255,.72);font-size:12px;font-weight:750}
+  .label:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,198,47,.12)}
+  .live-badge{
+    display:inline-flex;align-items:center;min-height:25px;padding:0 9px;border:1px solid rgba(255,255,255,.1);
+    border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.72);font-size:10px;font-weight:800;
+  }
+  .big{position:relative;z-index:1;margin-top:12px;font-size:48px;line-height:.95;font-weight:900;letter-spacing:-.05em}
+  .big small{margin-left:5px;color:rgba(255,255,255,.72);font-size:16px;font-weight:750;letter-spacing:0}
+  .status{
+    position:relative;z-index:1;display:inline-flex;align-items:center;min-height:27px;margin-top:13px;padding:0 10px;
+    border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.76);font-size:11px;font-weight:700;
+  }
+  .result-note{
+    position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;
+    border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.46);font-size:10px;
+  }
+  .card{
+    padding:18px;margin-bottom:12px;border:1px solid rgba(225,228,233,.9);border-radius:var(--radius-xl);
+    background:rgba(255,255,255,.96);box-shadow:var(--shadow);
+  }
+  .title{align-items:flex-start;margin-bottom:16px;font-size:17px;font-weight:900}
+  .title-main{display:flex;align-items:center;gap:10px}
+  .step{
+    display:grid;place-items:center;width:28px;height:28px;border-radius:10px;
+    background:var(--accent-soft);color:#805b00;font-size:12px;font-weight:900;
+  }
+  .tag{padding-top:4px;color:#9096a1;font-size:11px;font-weight:650}
+  .grid{gap:13px}
+  .field{min-width:0}
+  .field label{margin:0 0 7px;color:#555c68;font-size:12px;font-weight:800}
+  .input-shell{position:relative}
+  .input-shell .unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#969ca6;font-size:12px;font-weight:700;pointer-events:none}
+  input,select{
+    height:52px;border:1px solid #dfe2e7;border-radius:15px;padding:0 13px;background:#f8f9fa;
+    color:var(--ink);font-size:17px;font-weight:750;transition:border-color .18s,box-shadow .18s,background .18s;
+  }
+  .input-shell input{padding-right:48px}
+  input::placeholder{color:#aeb3bc;font-weight:500}
+  input:focus,select:focus{border-color:var(--accent-strong);background:#fff;box-shadow:0 0 0 4px rgba(255,180,0,.13)}
+  .select-shell:after{
+    content:"";position:absolute;right:16px;top:21px;width:7px;height:7px;
+    border-right:2px solid #838994;border-bottom:2px solid #838994;transform:rotate(45deg);pointer-events:none;
+  }
+  .select-shell select{appearance:none;padding-right:38px}
+  .switch-row{
+    margin:14px 0 0;padding:13px 14px;border:1px solid #ebecef;border-radius:17px;background:#f8f9fa;
+  }
+  .switch-text b{font-size:14px;font-weight:850}
+  .switch-text span{color:#858b96;font-size:11px}
+  .switch{width:52px;height:30px;margin:0}
+  .slider{background:#d6d9df;box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
+  .slider:before{width:24px;height:24px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .switch input:checked + .slider{background:var(--accent)}
+  .switch input:checked + .slider:before{transform:translateX(22px)}
+  .btn{
+    height:52px;margin-top:14px;border-radius:16px;background:linear-gradient(135deg,#ffd85d,#ffbe1c);
+    color:var(--ink);font-size:16px;font-weight:900;box-shadow:0 9px 20px rgba(255,180,0,.18);transition:transform .14s,filter .14s;
+  }
+  .btn:hover{filter:brightness(.98)}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn.dark{background:var(--ink-soft);color:#fff;box-shadow:0 9px 20px rgba(24,29,39,.13)}
+  .btn-row{gap:10px;margin-top:14px}
+  .btn-row .btn{margin-top:0}
+  .reverse-result{
+    margin-top:14px;padding:14px;border:1px solid #f3df9c;border-radius:19px;
+    background:linear-gradient(145deg,#fff9e6,#fffdf6);
+  }
+  .reverse-line{margin-bottom:11px;color:#7e651e;font-size:12px;line-height:1.55}
+  .reverse-price{padding:13px 14px;border:1px solid #f1e7c8;border-radius:15px;background:rgba(255,255,255,.82)}
+  .reverse-price span{color:#8a8271;font-size:10px;font-weight:750;letter-spacing:.04em}
+  .reverse-price b{color:var(--ink);font-size:30px;letter-spacing:-.035em}
+  .breakdown-card{padding-bottom:10px}
+  .rows{overflow:hidden;border:1px solid #eceef1;border-radius:17px;background:#fafbfc}
+  .row{padding:11px 13px;border-bottom:1px solid #eceef1}
+  .row span{color:#646b76;font-size:13px}
+  .row b{font-size:14px;font-weight:800}
+  .row.main{background:#fff}
+  .row.main span,.row.main b{font-size:14px;font-weight:900}
+  .row:last-child{background:#fff7dc}
+  .row:last-child span,.row:last-child b{color:#765500}
+  .neg b{color:var(--danger)}
+  .pill{min-height:27px;padding:0 9px;background:var(--accent-soft);color:#765500;font-size:11px}
+  details{
+    padding:15px 17px;margin-bottom:10px;border:1px solid #e4e6ea;border-radius:20px;background:rgba(255,255,255,.86);box-shadow:0 6px 18px rgba(24,29,39,.04);
+  }
+  summary{display:flex;align-items:center;justify-content:space-between;list-style:none;color:#4e5560;font-size:13px;font-weight:850}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#f0f2f4;color:#686f7a;font-size:16px}
+  details[open] summary:after{content:"−"}
+  .rule{margin-top:13px;padding-top:13px;border-top:1px solid #eceef1;color:#777e89;font-size:11px;line-height:1.8}
+  .bottom{
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    border-top:1px solid rgba(218,221,226,.92);background:rgba(246,247,249,.88);backdrop-filter:blur(18px);
+  }
+  .bottom-in{display:flex;align-items:center;gap:13px}
+  .mini{display:block;min-width:108px;margin:0;color:#808793;font-size:10px;font-weight:700}
+  .mini span:first-child{display:block;margin-bottom:2px}
+  .mini b{display:block;color:var(--ink);font-size:19px;font-weight:900;letter-spacing:-.03em}
+  .bottom .btn{flex:1;width:auto;height:52px;margin:0;border-radius:16px;font-size:15px}
+  .install-dialog{border-radius:24px}
+  @media(max-width:430px){
+    body{padding:10px 10px calc(100px + env(safe-area-inset-bottom))}
+    .top{padding:7px 3px 14px}
+    .brand-mark{width:40px;height:40px;border-radius:13px}
+    h1{font-size:18px}
+    .desc{font-size:12px}
+    .result{padding:18px;border-radius:23px}
+    .big{font-size:44px}
+    .card{padding:16px;border-radius:23px}
+    .grid{grid-template-columns:1fr;gap:12px}
+    .tag{display:none}
+    .btn-row{grid-template-columns:1fr 1fr}
+    .result-note{font-size:9px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*:before,*:after{transition:none!important}
+  }
+</style>
 </head>
 <body onload="initPage()">
 <div class="wrap">
   <section class="top">
     <div class="top-line">
-      <h1>美团外卖商家到手价计算器</h1>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">¥</div>
+        <div class="brand-copy">
+          <div class="eyebrow">MERCHANT TOOL</div>
+          <h1>商家到手价计算器</h1>
+        </div>
+      </div>
       <button id="installApp" class="install-button hidden" type="button">安装 App</button>
     </div>
-    <div class="desc">手机离线版：支持正向算到手价、反向推商品原价。所有计算均在本机完成，安装后断网也能使用。</div>
+    <div class="desc">快速预估美团外卖订单的商家实际收入，也可以按目标到手价反推商品原价。</div>
+    <div class="header-meta"><span>离线可用</span><span>本机计算</span><span>数据不上传</span></div>
   </section>
 
   <section class="result">
-    <div class="label">商家预计到手价</div>
-    <div class="big"><span id="topTake">12.88</span><small>元</small></div>
-    <div class="status" id="status">反推完成，可点击“套用原价”</div>
+    <div class="result-head">
+      <div class="label">商家预计到手价</div>
+      <span class="live-badge">实时预估</span>
+    </div>
+    <div class="big"><span id="topTake">0.00</span><small>元</small></div>
+    <div class="status" id="status">输入商品原价后自动计算</div>
+    <div class="result-note"><span>已扣除佣金与配送服务费</span><span>结果仅供经营参考</span></div>
   </section>
 
   <section class="card">
     <div class="title">
-      <span>正向计算</span>
+      <span class="title-main"><span class="step">01</span><span>正向计算</span></span>
       <span class="tag">商品原价 → 到手价</span>
     </div>
 
     <div class="grid">
-      <div>
-        <label>商品原价</label>
-        <input id="price" type="text" inputmode="decimal" placeholder="例如 35" oninput="calc()" onchange="calc()">
+      <div class="field">
+        <label for="price">商品原价</label>
+        <div class="input-shell"><input id="price" type="text" inputmode="decimal" placeholder="例如 35" oninput="calc()" onchange="calc()"><span class="unit">元</span></div>
       </div>
-      <div>
-        <label>配送距离</label>
-        <input id="distance" type="text" inputmode="decimal" value="3" oninput="calc()" onchange="calc()">
+      <div class="field">
+        <label for="distance">配送距离</label>
+        <div class="input-shell"><input id="distance" type="text" inputmode="decimal" value="3" oninput="calc()" onchange="calc()"><span class="unit">公里</span></div>
       </div>
-      <div>
-        <label>下单时段</label>
-        <select id="timeSlot" onchange="calc()">
+      <div class="field">
+        <label for="timeSlot">下单时段</label>
+        <div class="input-shell select-shell"><select id="timeSlot" onchange="calc()">
           <option value="normal">普通时段</option>
           <option value="22">22:00-24:00</option>
           <option value="0">00:00-02:00</option>
           <option value="2">02:00-06:00</option>
-        </select>
+        </select></div>
       </div>
-      <div>
-        <label>其他商家优惠</label>
-        <input id="otherDiscount" type="text" inputmode="decimal" value="0" oninput="calc()" onchange="calc()">
+      <div class="field">
+        <label for="otherDiscount">其他商家优惠</label>
+        <div class="input-shell"><input id="otherDiscount" type="text" inputmode="decimal" value="0" oninput="calc()" onchange="calc()"><span class="unit">元</span></div>
       </div>
     </div>
 
@@ -286,28 +494,28 @@
         <span>打开后自动匹配券档，并计入商家承担优惠。</span>
       </div>
       <label class="switch">
-        <input id="newTier" type="checkbox" checked="" onchange="calc(); reverseCalc(false,true);">
+        <input id="newTier" type="checkbox" checked="" aria-label="报名新阶梯神券" onchange="calc(); reverseCalc(false,true);">
         <span class="slider"></span>
       </label>
     </div>
 
-    <button class="btn" type="button" onclick="calc(true)">开始计算</button>
+    <button class="btn" type="button" onclick="calc(true)">计算到手价</button>
   </section>
 
   <section class="card">
     <div class="title">
-      <span>反向计算</span>
+      <span class="title-main"><span class="step">02</span><span>反向计算</span></span>
       <span class="tag">希望到手 → 商品原价</span>
     </div>
 
     <div class="grid">
-      <div>
-        <label>希望到手价</label>
-        <input id="targetTake" type="text" inputmode="decimal" placeholder="例如 25" oninput="clearReverse()" onchange="reverseCalc()">
+      <div class="field">
+        <label for="targetTake">希望到手价</label>
+        <div class="input-shell"><input id="targetTake" type="text" inputmode="decimal" placeholder="例如 25" oninput="clearReverse()" onchange="reverseCalc()"><span class="unit">元</span></div>
       </div>
-      <div>
-        <label>最高搜索原价</label>
-        <input id="maxSearchPrice" type="text" inputmode="decimal" value="300" onchange="reverseCalc()">
+      <div class="field">
+        <label for="maxSearchPrice">最高搜索原价</label>
+        <div class="input-shell"><input id="maxSearchPrice" type="text" inputmode="decimal" value="300" onchange="reverseCalc()"><span class="unit">元</span></div>
       </div>
     </div>
 
@@ -325,18 +533,20 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card breakdown-card">
     <div class="title">
-      <span>结果拆解</span>
-      <span class="pill" id="tierText">满28减9</span>
+      <span class="title-main"><span class="step">03</span><span>结果拆解</span></span>
+      <span class="pill" id="tierText">未匹配券档</span>
     </div>
-    <div class="row main"><span>商品原价</span><b id="rPrice">31.00 元</b></div>
-    <div class="row neg"><span>新阶梯优惠</span><b id="rTier">-9.00 元</b></div>
-    <div class="row neg"><span>其他商家优惠</span><b id="rOtherDiscount">-4.00 元</b></div>
-    <div class="row main"><span>顾客实付</span><b id="rCustomerPay">18.00 元</b></div>
-    <div class="row neg"><span>佣金</span><b id="rCommission">-1.12 元</b></div>
-    <div class="row neg"><span>配送服务费</span><b id="rDelivery">-4.00 元</b></div>
-    <div class="row main"><span>商家预计到手</span><b id="rTake">12.88 元</b></div>
+    <div class="rows">
+      <div class="row main"><span>商品原价</span><b id="rPrice">0.00 元</b></div>
+      <div class="row neg"><span>新阶梯优惠</span><b id="rTier">-0.00 元</b></div>
+      <div class="row neg"><span>其他商家优惠</span><b id="rOtherDiscount">-0.00 元</b></div>
+      <div class="row main"><span>顾客实付</span><b id="rCustomerPay">0.00 元</b></div>
+      <div class="row neg"><span>佣金</span><b id="rCommission">-0.00 元</b></div>
+      <div class="row neg"><span>配送服务费</span><b id="rDelivery">-0.00 元</b></div>
+      <div class="row main"><span>商家预计到手</span><b id="rTake">0.00 元</b></div>
+    </div>
   </section>
 
   <details>
@@ -355,8 +565,8 @@
 
 <div class="bottom">
   <div class="bottom-in">
-    <div class="mini"><span>预计到手</span><b><span id="bottomTake">12.88</span> 元</b></div>
-    <button class="btn" type="button" onclick="calc(true)">开始计算</button>
+    <div class="mini"><span>预计到手</span><b><span id="bottomTake">0.00</span> 元</b></div>
+    <button class="btn" type="button" onclick="calc(true)">计算到手价</button>
   </div>
 </div>
 
