@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<!-- saved from url=(0042)https://regal-mooncake-466cef.netlify.app/ -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>美团外卖商家到手价计算器</title>
+<meta name="description" content="可安装到手机主屏幕、断网使用的美团外卖商家到手价计算器">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="theme-color" content="#f5b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="到手价计算器">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;
+    min-width:320px;
+    padding:10px 10px calc(92px + env(safe-area-inset-bottom));
+    background:#f6f7f9;
+    color:#111827;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .top-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .top{
+    background:linear-gradient(135deg,#ffe169,#fff4bf);
+    border-radius:22px;
+    padding:16px;
+    margin-bottom:10px;
+    box-shadow:0 8px 20px rgba(180,120,0,.12);
+  }
+  h1{margin:0 0 6px;font-size:21px;line-height:1.25;font-weight:950}
+  .desc{font-size:13px;color:#755200;line-height:1.45}
+  .result{
+    position:sticky;
+    top:8px;
+    z-index:20;
+    background:#111827;
+    color:#fff;
+    border-radius:22px;
+    padding:15px;
+    margin-bottom:10px;
+    box-shadow:0 12px 26px rgba(17,24,39,.22);
+  }
+  .label{font-size:13px;color:rgba(255,255,255,.72);margin-bottom:5px}
+  .big{font-size:43px;line-height:1;font-weight:950;letter-spacing:-1px}
+  .big small{font-size:17px;margin-left:2px}
+  .status{font-size:12px;color:rgba(255,255,255,.68);margin-top:8px}
+  .card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    padding:14px;
+    margin-bottom:10px;
+    box-shadow:0 3px 12px rgba(15,23,42,.04);
+  }
+  .title{
+    font-size:16px;
+    font-weight:950;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .tag{font-size:12px;color:#6b7280;font-weight:500}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;font-size:13px;font-weight:850;color:#374151;margin-bottom:7px}
+  input,select{
+    width:100%;
+    height:50px;
+    border:1px solid #d7dce5;
+    border-radius:15px;
+    padding:0 12px;
+    background:#fff;
+    color:#111827;
+    font-size:18px;
+    outline:none;
+  }
+  input:focus,select:focus{
+    border-color:#f5b400;
+    box-shadow:0 0 0 3px rgba(245,180,0,.18);
+  }
+  .full{grid-column:1/-1}
+  .switch-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:#fbfcfe;
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    padding:12px;
+    margin-top:10px;
+  }
+  .switch-text b{display:block;font-size:15px;margin-bottom:3px}
+  .switch-text span{display:block;font-size:12px;color:#6b7280;line-height:1.4}
+  .switch{position:relative;width:56px;height:32px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#cfd5df;border-radius:999px}
+  .slider:before{
+    content:"";
+    position:absolute;
+    width:26px;height:26px;
+    left:3px;top:3px;
+    background:#fff;
+    border-radius:50%;
+    transition:.18s;
+    box-shadow:0 2px 7px rgba(0,0,0,.25);
+  }
+  .switch input:checked + .slider{background:#f5b400}
+  .switch input:checked + .slider:before{transform:translateX(24px)}
+  .btn{
+    width:100%;
+    height:56px;
+    border:0;
+    border-radius:18px;
+    background:linear-gradient(135deg,#ffdd45,#ffb629);
+    color:#111827;
+    font-size:18px;
+    font-weight:950;
+    box-shadow:0 10px 20px rgba(245,180,0,.25);
+  }
+  .btn.dark{
+    background:#111827;
+    color:#fff;
+    box-shadow:0 10px 20px rgba(17,24,39,.16);
+  }
+  .btn:active{transform:scale(.99)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px dashed #e5e7eb;
+  }
+  .row:last-child{border-bottom:0}
+  .row span{font-size:14px;color:#4b5563;line-height:1.35}
+  .row b{font-size:15px;text-align:right;white-space:nowrap;color:#111827}
+  .row.main span,.row.main b{font-size:16px;font-weight:950;color:#111827}
+  .neg b{color:#dc2626}
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:28px;
+    padding:4px 9px;
+    border-radius:999px;
+    background:#fff7df;
+    color:#8a5a00;
+    font-size:12px;
+    font-weight:850;
+  }
+  .reverse-result{
+    margin-top:12px;
+    background:#f0f9ff;
+    border:1px solid #bae6fd;
+    border-radius:18px;
+    padding:12px;
+  }
+  .reverse-line{font-size:13px;color:#0369a1;line-height:1.45;margin-bottom:8px}
+  .reverse-price{
+    background:#fff;
+    border:1px solid #dbeafe;
+    border-radius:16px;
+    padding:12px;
+  }
+  .reverse-price span{display:block;color:#64748b;font-size:12px;margin-bottom:5px}
+  .reverse-price b{display:block;color:#0f172a;font-size:28px;font-weight:950}
+  details{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    padding:13px 14px;
+    margin-bottom:10px;
+  }
+  summary{font-weight:900;font-size:15px;cursor:pointer}
+  .rule{font-size:12px;color:#6b7280;line-height:1.65;margin-top:10px}
+  .bottom{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:99;
+    background:rgba(246,247,249,.94);
+    border-top:1px solid #e5e7eb;
+    backdrop-filter:blur(10px);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .bottom-in{max-width:640px;margin:0 auto}
+  .mini{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#6b7280;font-size:13px}
+  .mini b{color:#111827;font-size:17px}
+  .hidden{display:none!important}
+  .install-button{
+    flex:0 0 auto;
+    min-height:36px;
+    padding:0 11px;
+    border:1px solid rgba(17,24,39,.22);
+    border-radius:12px;
+    background:rgba(255,255,255,.72);
+    color:#111827;
+    font-size:12px;
+    font-weight:900;
+  }
+  .install-sheet[hidden]{display:none}
+  .install-sheet{
+    position:fixed;
+    inset:0;
+    z-index:120;
+    display:grid;
+    place-items:end center;
+    padding:16px 12px max(16px,env(safe-area-inset-bottom));
+    background:rgba(17,24,39,.48);
+  }
+  .install-dialog{
+    width:min(100%,460px);
+    padding:20px;
+    border-radius:22px;
+    background:#fff;
+    box-shadow:0 20px 60px rgba(0,0,0,.28);
+  }
+  .install-dialog h2{margin:0 0 9px;font-size:20px}
+  .install-dialog p{margin:7px 0;color:#4b5563;font-size:14px;line-height:1.65}
+  .install-close{
+    width:100%;height:48px;margin-top:12px;border:0;border-radius:15px;
+    background:#111827;color:#fff;font-size:15px;font-weight:900;
+  }
+  @media(max-width:430px){
+    .grid{grid-template-columns:1fr}
+    .btn-row{grid-template-columns:1fr}
+    .big{font-size:39px}
+    h1{font-size:19px}
+  }
+</style>
+</head>
+<body onload="initPage()">
+<div class="wrap">
+  <section class="top">
+    <div class="top-line">
+      <h1>美团外卖商家到手价计算器</h1>
+      <button id="installApp" class="install-button hidden" type="button">安装 App</button>
+    </div>
+    <div class="desc">手机离线版：支持正向算到手价、反向推商品原价。所有计算均在本机完成，安装后断网也能使用。</div>
+  </section>
+
+  <section class="result">
+    <div class="label">商家预计到手价</div>
+    <div class="big"><span id="topTake">12.88</span><small>元</small></div>
+    <div class="status" id="status">反推完成，可点击“套用原价”</div>
+  </section>
+
+  <section class="card">
+    <div class="title">
+      <span>正向计算</span>
+      <span class="tag">商品原价 → 到手价</span>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>商品原价</label>
+        <input id="price" type="text" inputmode="decimal" placeholder="例如 35" oninput="calc()" onchange="calc()">
+      </div>
+      <div>
+        <label>配送距离</label>
+        <input id="distance" type="text" inputmode="decimal" value="3" oninput="calc()" onchange="calc()">
+      </div>
+      <div>
+        <label>下单时段</label>
+        <select id="timeSlot" onchange="calc()">
+          <option value="normal">普通时段</option>
+          <option value="22">22:00-24:00</option>
+          <option value="0">00:00-02:00</option>
+          <option value="2">02:00-06:00</option>
+        </select>
+      </div>
+      <div>
+        <label>其他商家优惠</label>
+        <input id="otherDiscount" type="text" inputmode="decimal" value="0" oninput="calc()" onchange="calc()">
+      </div>
+    </div>
+
+    <div class="switch-row">
+      <div class="switch-text">
+        <b>报名新阶梯神券</b>
+        <span>打开后自动匹配券档，并计入商家承担优惠。</span>
+      </div>
+      <label class="switch">
+        <input id="newTier" type="checkbox" checked="" onchange="calc(); reverseCalc(false,true);">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <button class="btn" type="button" onclick="calc(true)">开始计算</button>
+  </section>
+
+  <section class="card">
+    <div class="title">
+      <span>反向计算</span>
+      <span class="tag">希望到手 → 商品原价</span>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>希望到手价</label>
+        <input id="targetTake" type="text" inputmode="decimal" placeholder="例如 25" oninput="clearReverse()" onchange="reverseCalc()">
+      </div>
+      <div>
+        <label>最高搜索原价</label>
+        <input id="maxSearchPrice" type="text" inputmode="decimal" value="300" onchange="reverseCalc()">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn dark" type="button" onclick="reverseCalc(true)">反推原价</button>
+      <button class="btn" type="button" onclick="applyReversePrice()">套用原价</button>
+    </div>
+
+    <div class="reverse-result">
+      <div class="reverse-line" id="reverseHint">请输入希望到手价，再点击“反推原价”。</div>
+      <div class="reverse-price">
+        <span>建议商品原价</span>
+        <b><span id="suggestPrice">0.00</span> 元</b>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="title">
+      <span>结果拆解</span>
+      <span class="pill" id="tierText">满28减9</span>
+    </div>
+    <div class="row main"><span>商品原价</span><b id="rPrice">31.00 元</b></div>
+    <div class="row neg"><span>新阶梯优惠</span><b id="rTier">-9.00 元</b></div>
+    <div class="row neg"><span>其他商家优惠</span><b id="rOtherDiscount">-4.00 元</b></div>
+    <div class="row main"><span>顾客实付</span><b id="rCustomerPay">18.00 元</b></div>
+    <div class="row neg"><span>佣金</span><b id="rCommission">-1.12 元</b></div>
+    <div class="row neg"><span>配送服务费</span><b id="rDelivery">-4.00 元</b></div>
+    <div class="row main"><span>商家预计到手</span><b id="rTake">12.88 元</b></div>
+  </section>
+
+  <details>
+    <summary>查看计算规则</summary>
+    <div class="rule">
+      平台收费 = 佣金 + 配送服务费。<br>
+      佣金 = 顾客实付 × 5%，保底 1.12 元。<br>
+      配送服务费 = 距离收费 + 价格收费 + 时段收费，并按顾客实付 50% 封顶。<br>
+      距离收费：0-3公里收 4 元，超过 3 公里后每 0.1 公里加 0.1 元。<br>
+      价格收费：顾客实付 25 元以内 0 元，超过 25 元后每多 1 元加 0.14 元，最高 40 元。<br>
+      时段收费：22:00-24:00 加 0.30 元；00:00-02:00 加 0.50 元；02:00-06:00 加 1.00 元。<br>
+      新阶梯：20元以下减6；满20减7；满28减9；满38减11；满48减13；满58减15；满68减17；满88减19；满128减22。
+    </div>
+  </details>
+</div>
+
+<div class="bottom">
+  <div class="bottom-in">
+    <div class="mini"><span>预计到手</span><b><span id="bottomTake">12.88</span> 元</b></div>
+    <button class="btn" type="button" onclick="calc(true)">开始计算</button>
+  </div>
+</div>
+
+<div id="installSheet" class="install-sheet" hidden>
+  <section class="install-dialog" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <h2 id="installTitle">添加到手机主屏幕</h2>
+    <p>iPhone：使用 Safari 打开，点击底部“分享”，再选择“添加到主屏幕”。</p>
+    <p>安卓：使用 Chrome 打开，点击浏览器菜单里的“安装应用”或“添加到主屏幕”。</p>
+    <p>安装后会以独立 App 方式打开，并可在断网时继续使用。</p>
+    <button id="installClose" class="install-close" type="button">知道了</button>
+  </section>
+</div>
+
+<script>
+var tiers = [
+  {label:"20元以下", min:0, discount:6},
+  {label:"满20减7", min:20, discount:7},
+  {label:"满28减9", min:28, discount:9},
+  {label:"满38减11", min:38, discount:11},
+  {label:"满48减13", min:48, discount:13},
+  {label:"满58减15", min:58, discount:15},
+  {label:"满68减17", min:68, discount:17},
+  {label:"满88减19", min:88, discount:19},
+  {label:"满128减22", min:128, discount:22}
+];
+
+var lastSuggestedPrice = 0;
+
+function el(id){ return document.getElementById(id); }
+
+function readNum(id){
+  var raw = el(id).value;
+  if(raw === null || raw === undefined){ return 0; }
+  raw = String(raw).replace(/，/g,'.').replace(/,/g,'.').replace(/[^\d.\-]/g,'');
+  var n = parseFloat(raw);
+  return isNaN(n) ? 0 : n;
+}
+
+function yuan(n){
+  n = Number(n);
+  if(!isFinite(n)){ n = 0; }
+  return n.toFixed(2);
+}
+
+function getTier(price){
+  if(price <= 0){ return null; }
+  if(price < 20){ return tiers[0]; }
+  var matched = null;
+  for(var i=1;i<tiers.length;i++){
+    if(price >= tiers[i].min){ matched = tiers[i]; }
+  }
+  return matched;
+}
+
+function distanceFee(distance){
+  if(distance <= 0){ return 0; }
+  if(distance <= 3){ return 4; }
+  var units = Math.ceil(((distance - 3) * 10) - 0.0000001);
+  return 4 + units * 0.10;
+}
+
+function priceFee(customerPay){
+  if(customerPay <= 25){ return 0; }
+  var units = Math.ceil((customerPay - 25) - 0.0000001);
+  return Math.min(units * 0.14, 40);
+}
+
+function timeFee(slot){
+  if(slot === "22"){ return 0.30; }
+  if(slot === "0"){ return 0.50; }
+  if(slot === "2"){ return 1.00; }
+  return 0;
+}
+
+function getConfig(){
+  return {
+    distance: Math.max(readNum("distance"), 0),
+    otherDiscount: Math.max(readNum("otherDiscount"), 0),
+    timeSlot: el("timeSlot").value,
+    newTier: el("newTier").checked
+  };
+}
+
+function compute(price, config){
+  price = Math.max(Number(price) || 0, 0);
+
+  var activeTier = null;
+  var tierDiscount = 0;
+
+  if(config.newTier){
+    activeTier = getTier(price);
+    if(activeTier){
+      tierDiscount = Math.min(activeTier.discount, price);
+    }
+  }
+
+  var appliedOtherDiscount = Math.min(config.otherDiscount, Math.max(price - tierDiscount, 0));
+  var customerPay = Math.max(price - tierDiscount - appliedOtherDiscount, 0);
+
+  var commission = customerPay > 0 ? Math.max(customerPay * 0.05, 1.12) : 0;
+
+  var dFee = distanceFee(config.distance);
+  var pFee = priceFee(customerPay);
+  var tFee = timeFee(config.timeSlot);
+  var deliveryBeforeCap = dFee + pFee + tFee;
+  var deliveryFee = customerPay > 0 ? Math.min(deliveryBeforeCap, customerPay * 0.5) : 0;
+
+  var takeHome = customerPay - commission - deliveryFee;
+
+  return {
+    price: price,
+    activeTier: activeTier,
+    tierDiscount: tierDiscount,
+    appliedOtherDiscount: appliedOtherDiscount,
+    customerPay: customerPay,
+    commission: commission,
+    deliveryFee: deliveryFee,
+    takeHome: takeHome
+  };
+}
+
+function calc(byClick){
+  try{
+    var res = compute(readNum("price"), getConfig());
+
+    el("topTake").innerHTML = yuan(res.takeHome);
+    el("bottomTake").innerHTML = yuan(res.takeHome);
+    el("rPrice").innerHTML = yuan(res.price) + " 元";
+    el("rTier").innerHTML = "-" + yuan(res.tierDiscount) + " 元";
+    el("rOtherDiscount").innerHTML = "-" + yuan(res.appliedOtherDiscount) + " 元";
+    el("rCustomerPay").innerHTML = yuan(res.customerPay) + " 元";
+    el("rCommission").innerHTML = "-" + yuan(res.commission) + " 元";
+    el("rDelivery").innerHTML = "-" + yuan(res.deliveryFee) + " 元";
+    el("rTake").innerHTML = yuan(res.takeHome) + " 元";
+
+    if(res.activeTier){
+      el("tierText").innerHTML = res.activeTier.label;
+    }else{
+      el("tierText").innerHTML = getConfig().newTier ? "未匹配券档" : "未报名新阶梯";
+    }
+
+    if(res.price > 0){
+      el("status").innerHTML = byClick ? "已计算，结果已更新" : "已自动计算";
+    }else{
+      el("status").innerHTML = byClick ? "请先输入商品原价" : "输入商品原价后自动计算";
+    }
+  }catch(e){
+    alert("计算出错：" + e.message);
+  }
+}
+
+function reverseCalc(byClick, silent){
+  try{
+    var target = Math.max(readNum("targetTake"), 0);
+    var maxPrice = Math.max(readNum("maxSearchPrice"), 1);
+    var config = getConfig();
+
+    if(target <= 0){
+      if(!silent){ el("reverseHint").innerHTML = "请先输入希望到手价。"; }
+      el("suggestPrice").innerHTML = "0.00";
+      lastSuggestedPrice = 0;
+      return;
+    }
+
+    var found = null;
+    var maxCents = Math.round(maxPrice * 100);
+
+    for(var cents = 1; cents <= maxCents; cents++){
+      var p = cents / 100;
+      var res = compute(p, config);
+      if(res.takeHome + 0.000001 >= target){
+        found = res;
+        break;
+      }
+    }
+
+    if(found){
+      lastSuggestedPrice = found.price;
+      el("suggestPrice").innerHTML = yuan(found.price);
+      var tierCopy = found.activeTier ? "，匹配" + found.activeTier.label : "";
+      el("reverseHint").innerHTML = "建议商品原价至少 " + yuan(found.price) + " 元，预计到手 " + yuan(found.takeHome) + " 元" + tierCopy + "。";
+      if(byClick){ el("status").innerHTML = "反推完成，可点击“套用原价”"; }
+    }else{
+      lastSuggestedPrice = 0;
+      el("suggestPrice").innerHTML = "未找到";
+      el("reverseHint").innerHTML = "最高搜索原价内无法达到目标到手价，可调高最高搜索原价。";
+      if(byClick){ el("status").innerHTML = "反推未找到结果"; }
+    }
+  }catch(e){
+    alert("反向计算出错：" + e.message);
+  }
+}
+
+function clearReverse(){
+  el("reverseHint").innerHTML = "目标已变化，请点击“反推原价”。";
+}
+
+function applyReversePrice(){
+  if(lastSuggestedPrice <= 0){
+    reverseCalc(true);
+  }
+  if(lastSuggestedPrice > 0){
+    el("price").value = yuan(lastSuggestedPrice);
+    calc(true);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+}
+
+function initPage(){
+  calc(false);
+}
+</script>
+
+<script>
+(()=>{
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+  }
+
+  const installButton=document.getElementById('installApp');
+  const installSheet=document.getElementById('installSheet');
+  const installClose=document.getElementById('installClose');
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let installPrompt=null;
+
+  if(isIOS&&!isStandalone){installButton.classList.remove('hidden');}
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();
+    installPrompt=event;
+    if(!isStandalone){installButton.classList.remove('hidden');}
+  });
+  window.addEventListener('appinstalled',()=>installButton.classList.add('hidden'));
+
+  installButton.addEventListener('click',async()=>{
+    if(installPrompt){
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt=null;
+      return;
+    }
+    installSheet.hidden=false;
+  });
+  installClose.addEventListener('click',()=>{installSheet.hidden=true;});
+  installSheet.addEventListener('click',event=>{
+    if(event.target===installSheet){installSheet.hidden=true;}
+  });
+})();
+</script>
+</body>
+</html>
