@@ -39,21 +39,6 @@
   }
   h1{margin:0 0 6px;font-size:21px;line-height:1.25;font-weight:950}
   .desc{font-size:13px;color:#755200;line-height:1.45}
-  .result{
-    position:sticky;
-    top:8px;
-    z-index:20;
-    background:#111827;
-    color:#fff;
-    border-radius:22px;
-    padding:15px;
-    margin-bottom:10px;
-    box-shadow:0 12px 26px rgba(17,24,39,.22);
-  }
-  .label{font-size:13px;color:rgba(255,255,255,.72);margin-bottom:5px}
-  .big{font-size:43px;line-height:1;font-weight:950;letter-spacing:-1px}
-  .big small{font-size:17px;margin-left:2px}
-  .status{font-size:12px;color:rgba(255,255,255,.68);margin-top:8px}
   .card{
     background:#fff;
     border:1px solid #e5e7eb;
@@ -235,7 +220,6 @@
   @media(max-width:430px){
     .grid{grid-template-columns:1fr}
     .btn-row{grid-template-columns:1fr}
-    .big{font-size:39px}
     h1{font-size:19px}
   }
 </style>
@@ -299,33 +283,6 @@
   .install-button{
     min-height:38px;padding:0 12px;border:1px solid #d9dde3;border-radius:13px;
     background:#fff;color:var(--ink);box-shadow:0 5px 16px rgba(24,29,39,.06);
-  }
-  .result{
-    position:sticky;top:10px;overflow:hidden;
-    padding:20px;margin-bottom:12px;border-radius:var(--radius-xl);
-    background:linear-gradient(145deg,#252a34 0%,#11141a 72%);
-    box-shadow:0 16px 36px rgba(17,20,26,.20);
-  }
-  .result:after{
-    content:"";position:absolute;right:-45px;top:-60px;width:170px;height:170px;
-    border-radius:50%;background:rgba(255,198,47,.13);filter:blur(2px);pointer-events:none;
-  }
-  .result-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .label{display:flex;align-items:center;gap:7px;margin:0;color:rgba(255,255,255,.72);font-size:12px;font-weight:750}
-  .label:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,198,47,.12)}
-  .live-badge{
-    display:inline-flex;align-items:center;min-height:25px;padding:0 9px;border:1px solid rgba(255,255,255,.1);
-    border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.72);font-size:10px;font-weight:800;
-  }
-  .big{position:relative;z-index:1;margin-top:12px;font-size:48px;line-height:.95;font-weight:900;letter-spacing:-.05em}
-  .big small{margin-left:5px;color:rgba(255,255,255,.72);font-size:16px;font-weight:750;letter-spacing:0}
-  .status{
-    position:relative;z-index:1;display:inline-flex;align-items:center;min-height:27px;margin-top:13px;padding:0 10px;
-    border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.76);font-size:11px;font-weight:700;
-  }
-  .result-note{
-    position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;
-    border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.46);font-size:10px;
   }
   .card{
     padding:18px;margin-bottom:12px;border:1px solid rgba(225,228,233,.9);border-radius:var(--radius-xl);
@@ -423,13 +380,10 @@
     .brand-mark{width:40px;height:40px;border-radius:13px}
     h1{font-size:18px}
     .desc{font-size:12px}
-    .result{padding:18px;border-radius:23px}
-    .big{font-size:44px}
     .card{padding:16px;border-radius:23px}
     .grid{grid-template-columns:1fr;gap:12px}
     .tag{display:none}
     .btn-row{grid-template-columns:1fr 1fr}
-    .result-note{font-size:9px}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -452,16 +406,6 @@
     </div>
     <div class="desc">快速预估美团外卖订单的商家实际收入，也可以按目标到手价反推商品原价。</div>
     <div class="header-meta"><span>离线可用</span><span>本机计算</span><span>数据不上传</span></div>
-  </section>
-
-  <section class="result">
-    <div class="result-head">
-      <div class="label">商家预计到手价</div>
-      <span class="live-badge">实时预估</span>
-    </div>
-    <div class="big"><span id="topTake">0.00</span><small>元</small></div>
-    <div class="status" id="status">输入商品原价后自动计算</div>
-    <div class="result-note"><span>已扣除佣金与配送服务费</span><span>结果仅供经营参考</span></div>
   </section>
 
   <section class="card">
@@ -698,7 +642,6 @@ function calc(byClick){
   try{
     var res = compute(readNum("price"), getConfig());
 
-    el("topTake").innerHTML = yuan(res.takeHome);
     el("bottomTake").innerHTML = yuan(res.takeHome);
     el("rPrice").innerHTML = yuan(res.price) + " 元";
     el("rTier").innerHTML = "-" + yuan(res.tierDiscount) + " 元";
@@ -714,11 +657,6 @@ function calc(byClick){
       el("tierText").innerHTML = getConfig().newTier ? "未匹配券档" : "未报名新阶梯";
     }
 
-    if(res.price > 0){
-      el("status").innerHTML = byClick ? "已计算，结果已更新" : "已自动计算";
-    }else{
-      el("status").innerHTML = byClick ? "请先输入商品原价" : "输入商品原价后自动计算";
-    }
   }catch(e){
     alert("计算出错：" + e.message);
   }
@@ -754,12 +692,10 @@ function reverseCalc(byClick, silent){
       el("suggestPrice").innerHTML = yuan(found.price);
       var tierCopy = found.activeTier ? "，匹配" + found.activeTier.label : "";
       el("reverseHint").innerHTML = "建议商品原价至少 " + yuan(found.price) + " 元，预计到手 " + yuan(found.takeHome) + " 元" + tierCopy + "。";
-      if(byClick){ el("status").innerHTML = "反推完成，可点击“套用原价”"; }
     }else{
       lastSuggestedPrice = 0;
       el("suggestPrice").innerHTML = "未找到";
       el("reverseHint").innerHTML = "最高搜索原价内无法达到目标到手价，可调高最高搜索原价。";
-      if(byClick){ el("status").innerHTML = "反推未找到结果"; }
     }
   }catch(e){
     alert("反向计算出错：" + e.message);
