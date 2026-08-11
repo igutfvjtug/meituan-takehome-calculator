@@ -1,4 +1,4 @@
-const CACHE_NAME='meituan-takehome-v8-ui-1';
+const CACHE_NAME='meituan-takehome-v9-actionbar-1';
 const APP_SHELL=[
   './',
   './index.html',
